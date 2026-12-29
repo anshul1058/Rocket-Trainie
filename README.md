@@ -1,9 +1,11 @@
-<p align="center">
-  <a href="https://anshul1058.github.io/Rocket-Trainie/"><img src="docs/descent.webp" width="960" alt="Open the live 3D simulator. The Shaped policy lands in 4.26 seconds on seed 5001 and scores 269.21 points."></a>
-</p>
+# Rocket-Trainie
+
+**Watch the launch video · 22 seconds** — Turn on sound for the narrated flight comparison.
+
+https://github.com/user-attachments/assets/dda244b3-0508-4469-ac7e-f9a93f3a6e3c
 
 <p align="center">
-  <strong>Live demos</strong> &nbsp; · &nbsp;
+  <a href="brag-output/brag.mp4">Full HD video (1080p)</a> &nbsp; · &nbsp;
   <a href="https://anshul1058.github.io/Rocket-Trainie/"><strong>Launch 3D simulator</strong></a> &nbsp; · &nbsp;
   <a href="https://anshul1058.github.io/Rocket-Trainie/dashboard/"><strong>Open analytics dashboard</strong></a>
 </p>
@@ -15,8 +17,6 @@
   <a href="#the-hover-loophole">Watch reward hacking</a> &nbsp; · &nbsp;
   <a href="#reproduce-the-experiment">Reproduce the experiment</a>
 </p>
-
-# Rocket-Trainie
 
 **What happens when hovering pays better than landing?** One rocket earned an average of **903.99 points** under its training rule and never landed in 100 attempts. Another landed **91 times** after a small time penalty made waiting costly.
 
@@ -33,7 +33,7 @@ Press play to follow the Optimized rocket's descent. Watch the velocity graph fl
 https://github.com/user-attachments/assets/40fd8cbb-61b8-4e4b-9354-5034c7641c92
 
 <details>
-<summary><strong>Shaped · 5 seconds</strong> — the landing from the opening animation</summary>
+<summary><strong>Shaped · 5 seconds</strong> — the landing from the launch video</summary>
 
 The Shaped policy lands in 4.26 seconds on seed 5001 and earns 269.21 points.
 
@@ -58,7 +58,7 @@ https://github.com/user-attachments/assets/4eae08a9-457b-46d7-ba99-0347dbdc71d3
 
 </details>
 
-[Local MP4 copies](docs/replays/) · [Full-resolution recordings](videos/) · [Original animated GIF](docs/descent.gif)
+[Local MP4 copies](docs/replays/) · [Full-resolution recordings](videos/) · [Animated preview](docs/descent.webp) · [Original animated GIF](docs/descent.gif)
 
 ## Flight record
 
