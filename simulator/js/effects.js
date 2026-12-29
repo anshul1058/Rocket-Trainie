@@ -11,6 +11,7 @@ function jet(anchor, rotation, size) {
         const flame = new T.Mesh(new T.ConeGeometry(radius,length,24),
             new T.MeshBasicMaterial({color, transparent:true, opacity, depthWrite:false,
                 blending:T.AdditiveBlending, toneMapped:false}));
+        flame.material.color.multiplyScalar(3.2);
         flame.rotation.x = Math.PI;
         flame.position.y = -length/2;
         group.add(flame);
@@ -66,6 +67,7 @@ export function makeEffects(scene, rocket) {
             p.scale.setScalar(crash ? .4+age*1.45 : .25+age*.8);
             const fire = crash && age < .38+i%4*.07;
             p.material.color.set(fire ? (i%2 ? 0xff6b18 : 0xffda62) : 0xc2b6a4);
+            if (fire) p.material.color.multiplyScalar(4);
             p.material.opacity = crash ? Math.max(0,.92-age*.76) : (1-age)*.19*(1-clearance/2.6);
         });
     };

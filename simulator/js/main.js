@@ -1,3 +1,4 @@
+import {cinematicRenderer} from './cinematic.js';
 import * as THREE from 'three';
 import {createEnvironment, updateEnvironment, fitTerrain} from './environment.js';
 import {createRocket, updateRocket} from './rocket.js';
@@ -32,6 +33,7 @@ rocket.group.scale.setScalar(scale);
 const footOffset = .59;
 rocket.body.position.y = -footOffset/scale;
 const effects = makeEffects(scene,rocket);
+const paint = cinematicRenderer(renderer,scene,camera,world,rocket,el('quality'));
 const path = new THREE.Line(new THREE.BufferGeometry(),
     new THREE.LineDashedMaterial({color:0x71eeff,dashSize:.12,gapSize:.09,transparent:true,opacity:.8}));
 path.visible = false;
@@ -152,7 +154,7 @@ function draw(seconds) {
         updateEnvironment(world,seconds);
         updateRocket(rocket,seconds);
         hud(f,clearance,t,playing,preview);
-        renderer.render(scene,camera);
+        paint(f.main_engine && t<data.duration,clearance);
 }
 
 // Offline renderer samples the same scene at fixed timestamps, independent of GPU speed.

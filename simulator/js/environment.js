@@ -1,3 +1,5 @@
+import {regolith} from './regolith.js';
+import {surfaceMaps} from './surfaces.js';
 import * as THREE from "three";
 
 
@@ -23,6 +25,20 @@ function createRandom(seed = 42) {
 // --------------------------------------------------
 // TERRAIN HEIGHT
 // --------------------------------------------------
+
+// Large crater profiles outside the recorded landing corridor.
+const basins = [[-4.6,-4.4,1.55],[3.5,-5,1.7],[-1.3,-8,.95],[6,4,2.2],
+    [-8,-12,4.5],[12,-16,5],[-3,7,2.2],[3.25,2.9,.85],[-3.1,2.5,.68]];
+function impactHeight(x,z) {
+    let h = 0;
+    for (const [cx,cz,r] of basins) {
+        const d2 = ((x-cx)**2+(z-cz)**2)/(r*r);
+        if (d2>2.25) continue;
+        const lip = Math.max(0,1-2*Math.abs(Math.sqrt(d2)-.94));
+        h += r*(.12*lip*lip-.29*Math.max(0,1-d2)**2);
+    }
+    return h;
+}
 
 export function terrainHeight(x, z) {
 
@@ -86,6 +102,10 @@ function createTerrain(scene) {
     geometry.rotateX(-Math.PI / 2);
 
     const positions = geometry.attributes.position;
+    const uv = geometry.attributes.uv;
+    // Concentrate vertices near the deck without increasing triangle count.
+    const axis = a => Math.sign(a)*(Math.abs(a)<=30 ? Math.abs(a)/3 :
+        10+(Math.abs(a)-30)*(80/60));
 
     const colors = [];
 
@@ -93,15 +113,15 @@ function createTerrain(scene) {
 
     for (let i = 0; i < positions.count; i++) {
 
-        const x = positions.getX(i);
-        const z = positions.getZ(i);
-
-        const height = terrainHeight(x, z);
-
-        positions.setY(i, height);
-
-        const shade = 0.155 + random() * 0.085;
-
+        const x = axis(positions.getX(i));
+        const z = axis(positions.getZ(i));
+        positions.setXYZ(i,x,terrainHeight(x,z),z);
+        // Gentle UV warping breaks up repetition while preserving surface scale.
+        uv.setXY(i,(x+.4*Math.sin(.56*z)+.5*Math.sin(.26*x))/9,
+                   (-z+.36*Math.cos(.61*x)+.48*Math.sin(.33*z))/9);
+        const variation = Math.sin(x*.87+Math.sin(z*.65))*Math.cos(z*1.32+x*.19);
+        const scorch = Math.exp(-((Math.hypot(x,z)-2.12)**2)/.33);
+        const shade = .254 + variation*.038 + random()*.024 - .084*scorch;
         colors.push(
             shade * 0.95,
             shade * 0.97,
@@ -122,22 +142,12 @@ function createTerrain(scene) {
         vertexColors: true,
         roughness: 1,
         metalness: 0,
-        flatShading: true,
+        flatShading: false,
 
     });
 
-    // Fine regolith detail independent of the physics mesh.
-    const grain = new Uint8Array(256 * 256);
-    for (let i = 0; i < grain.length; i++) grain[i] = random() * 255;
-    const bump = new THREE.DataTexture(grain, 256, 256, THREE.RedFormat);
-    bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
-    bump.repeat.set(36, 36);
-    bump.magFilter = THREE.LinearFilter;
-    bump.minFilter = THREE.LinearMipmapLinearFilter;
-    bump.generateMipmaps = true;
-    bump.needsUpdate = true;
-    material.bumpMap = bump;
-    material.bumpScale = 0.14;
+    Object.assign(material,regolith(createRandom(457)));
+    material.normalScale.setScalar(1.25);
     const terrain = new THREE.Mesh(
         geometry,
         material
@@ -156,7 +166,7 @@ function createTerrain(scene) {
 // LUNAR ROCKS
 // --------------------------------------------------
 
-function createRocks(scene) {
+function createRocks(scene, soil) {
 
     const random = createRandom(765);
 
@@ -165,15 +175,29 @@ function createRocks(scene) {
         0
     );
 
+    // Sample a small, rocky section of the same maps on each stone.
+    const uv = geometry.attributes.uv;
+    for (let i=0;i<uv.count;i++) {
+        uv.setXY(i,.17+.24*uv.getX(i),.58+.16*uv.getY(i));
+    }
+    const vertices = geometry.attributes.position;
+    const point = new THREE.Vector3();
+    for (let i=0;i<vertices.count;i++) {
+        point.fromBufferAttribute(vertices,i);
+        point.multiplyScalar(1+.18*Math.sin(point.x*8+point.y*5-point.z*3));
+        vertices.setXYZ(i,point.x,point.y,point.z);
+    }
+    geometry.computeVertexNormals();
     const material = new THREE.MeshStandardMaterial({
-
-        color: 0x77787c,
+        map:soil.map, normalMap:soil.normalMap, roughnessMap:soil.roughnessMap,
+        normalScale:new THREE.Vector2(1.35,1.35),
+        color: 0x979597,
         roughness: 1,
         flatShading: true,
 
     });
 
-    const count = 1500;
+    const count = 5200;
 
     const rocks = new THREE.InstancedMesh(
         geometry,
@@ -187,16 +211,14 @@ function createRocks(scene) {
 
         const angle = random() * Math.PI * 2;
 
-        const distance = 3.6 + random() * 65;
+        const gravel = i >= 1500;
+        const distance = gravel ? 2.28 + random()*13 : 3.75 + random()*65;
 
         const x = Math.cos(angle) * distance;
 
         const z = Math.sin(angle) * distance;
 
-        const size = 0.035 + Math.pow(
-            random(),
-            3
-        ) * 0.45;
+        const size = gravel ? .009 + random()**3*.065 : .035 + random()**3*.34;
 
         const y = terrainHeight(x, z);
 
@@ -221,6 +243,7 @@ function createRocks(scene) {
         dummy.updateMatrix();
 
         rocks.setMatrixAt(i, dummy.matrix);
+        rocks.setColorAt(i, new THREE.Color().setScalar(.52+.46*Math.sin(i*8.1)**2));
 
     }
 
@@ -592,8 +615,9 @@ function createLandingPad(scene) {
         ),
 
         new THREE.MeshStandardMaterial({
-            color: 0x555b63,
-            roughness: 0.8,
+            ...surfaceMaps("deck",1),
+            color: 0x808996,
+            roughness: 0.61,
             metalness: 0.35,
         })
 
@@ -670,87 +694,30 @@ function createLandingPad(scene) {
 
     }
 
-    // Structural platform segments
-    for (let i = 0; i < 32; i++) {
-
-        const angle = (i / 32) * Math.PI * 2;
-
-        const segment = new THREE.Mesh(
-
-            new THREE.BoxGeometry(
-                0.38,
-                0.16,
-                0.18
-            ),
-
-            new THREE.MeshStandardMaterial({
-                color: 0x424750,
-                metalness: 0.7,
-                roughness: 0.6,
-            })
-
-        );
-
-        segment.position.set(
-            Math.sin(angle) * 2.5,
-            -0.07,
-            Math.cos(angle) * 2.5
-        );
-
-        segment.rotation.y = angle;
-
-        pad.add(segment);
-
+    // Repeated hardware shares geometry and materials across the whole ring.
+    function ringInstances(count, geometry, material, radius, y) {
+        const batch = new THREE.InstancedMesh(geometry,material,count);
+        const part = new THREE.Object3D();
+        for (let i=0;i<count;i++) {
+            const angle = i/count*Math.PI*2;
+            part.position.set(Math.sin(angle)*radius,y,Math.cos(angle)*radius);
+            part.rotation.y = angle;
+            part.updateMatrix();
+            batch.setMatrixAt(i,part.matrix);
+        }
+        batch.receiveShadow = true;
+        pad.add(batch);
     }
-
+    ringInstances(32,new THREE.BoxGeometry(.38,.16,.18),
+        new THREE.MeshStandardMaterial({color:0x424750,metalness:.7,roughness:.6}),2.5,-.07);
+    ringInstances(16,new THREE.CylinderGeometry(.075,.095,.13,12),
+        new THREE.MeshStandardMaterial({color:0x24272c,metalness:.7}),2.35,.065);
+    ringInstances(16,new THREE.SphereGeometry(.055,12,12),
+        new THREE.MeshStandardMaterial({color:0xffb24a,emissive:0xff8a21,emissiveIntensity:8}),2.35,.155);
     const glowTexture = createGlowTexture();
-
-    // Illuminated landing lights
-    for (let i = 0; i < 16; i++) {
-
-        const angle = (i / 16) * Math.PI * 2;
-
-        const x = Math.cos(angle) * 2.35;
-        const z = Math.sin(angle) * 2.35;
-
-        const housing = new THREE.Mesh(
-
-            new THREE.CylinderGeometry(
-                0.075,
-                0.095,
-                0.13,
-                12
-            ),
-
-            new THREE.MeshStandardMaterial({
-                color: 0x24272c,
-                metalness: 0.7,
-            })
-
-        );
-
-        housing.position.set(x, 0.065, z);
-
-        pad.add(housing);
-
-        const bulb = new THREE.Mesh(
-
-            new THREE.SphereGeometry(
-                0.055,
-                12,
-                12
-            ),
-
-            new THREE.MeshBasicMaterial({
-                color: 0xffbb44,
-            })
-
-        );
-
-        bulb.position.set(x, 0.155, z);
-
-        pad.add(bulb);
-
+    for (let i=0;i<16;i++) {
+        const angle = i*Math.PI/8;
+        const x = Math.cos(angle)*2.35, z = Math.sin(angle)*2.35;
         const glow = new THREE.Sprite(
 
             new THREE.SpriteMaterial({
@@ -779,6 +746,7 @@ function createLandingPad(scene) {
 
     return {
         pad,
+        surface,
         lights,
     };
 
@@ -850,7 +818,7 @@ export function createEnvironment(scene) {
 
     const terrain = createTerrain(scene);
 
-    const rocks = createRocks(scene);
+    const rocks = createRocks(scene,terrain.material);
 
     const stars = createStars(scene);
 
@@ -912,7 +880,8 @@ export function fitTerrain(world, flight) {
         const blend = Math.max(THREE.MathUtils.smoothstep(Math.abs(z), 1, 6),
             THREE.MathUtils.smoothstep(Math.abs(x), 10, 16));
         const deck = Math.hypot(x,z) <= radius ? 0.12 : 0.015;
-        return THREE.MathUtils.lerp(ground(x) - deck, terrainHeight(x, z), blend);
+        return THREE.MathUtils.lerp(ground(x) - deck, terrainHeight(x, z), blend)
+            + impactHeight(x,z)*THREE.MathUtils.smoothstep(Math.abs(z),1,2);
     }
     const geometry = world.terrain.geometry;
     const p = geometry.attributes.position;

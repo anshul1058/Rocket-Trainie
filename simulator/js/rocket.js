@@ -1,3 +1,4 @@
+import {surfaceMaps} from './surfaces.js';
 import * as THREE from "three";
 
 
@@ -925,34 +926,15 @@ function createBodyDetails(parent, materials) {
         8
     );
 
-    const positions = [
-        1.14,
-        2.61,
-        3.19,
-    ];
-
-    positions.forEach((height) => {
-
-        for (let i = 0; i < 20; i++) {
-
-            const angle = (i / 20) * Math.PI * 2;
-
-            const bolt = new THREE.Mesh(
-                boltGeometry,
-                materials.metal
-            );
-
-            bolt.position.set(
-                Math.cos(angle) * 0.462,
-                height,
-                Math.sin(angle) * 0.462
-            );
-
-            parent.add(bolt);
-
-        }
-
-    });
+    const bolts = new THREE.InstancedMesh(boltGeometry,materials.metal,60);
+    const placement = new THREE.Matrix4();
+    for (let i=0; i<60; i++) {
+        const angle = i*Math.PI/10;
+        const y = [1.14,2.61,3.19][Math.floor(i/20)];
+        placement.makeTranslation(Math.cos(angle)*.462,y,Math.sin(angle)*.462);
+        bolts.setMatrixAt(i,placement);
+    }
+    parent.add(bolts);
 
     // Side equipment panels
     for (const side of [-1, 1]) {
@@ -997,6 +979,11 @@ export function createRocket(scene) {
     const body = new THREE.Group();
 
     const materials = createMaterials();
+    const alloy = surfaceMaps('alloy', 2);
+    for (const m of [materials.white, materials.metal, materials.darkMetal]) {
+        Object.assign(m,alloy);
+        m.normalScale.setScalar(.3);
+    }
 
     createBody(body, materials);
 

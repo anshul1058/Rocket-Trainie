@@ -64,3 +64,4 @@ input{flex:1;min-width:25px;accent-color:var(--ice)}
  .transport{gap:3px;padding:6px}
 }
 @media(max-height:530px){main{top:30%}#readouts{padding:0}#telemetry{display:none}header{padding-bottom:0}}
+@media(max-width:420px){.context{flex-wrap:wrap}#status{letter-spacing:0}.context button{font-size:11px;padding:6px 5px}}

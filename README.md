@@ -1,29 +1,74 @@
+<p align="center">
+  <img src="docs/descent.gif" width="960" alt="Rocket-Trainie flight RT-01. The Shaped policy lands in 4.26 seconds on seed 5001 and scores 269.21 points.">
+</p>
+
+<p align="center">
+  <a href="#run-the-demos">Fly the replay</a> &nbsp; · &nbsp;
+  <a href="#flight-record">400 flight results</a> &nbsp; · &nbsp;
+  <a href="#the-hover-loophole">Watch reward hacking</a> &nbsp; · &nbsp;
+  <a href="#reproduce-the-experiment">Reproduce the experiment</a>
+</p>
+
 # Rocket-Trainie
 
-How do you teach a rocket to land when it can earn more points by hovering? This project trains four PPO policies on Gymnasium's LunarLander-v3, compares their behavior on the same 100 starting seeds, and replays their flights in a Three.js lunar scene.
+**What happens when hovering pays better than landing?** One rocket earned an average of **903.99 points** under its training rule and never landed in 100 attempts. Another landed **91 times** after a small time penalty made waiting costly.
 
-![Rocket-Trainie flight replay with altitude, velocity and engine telemetry](docs/simulator.jpg)
+Rocket-Trainie trains four PPO agents in Gymnasium’s LunarLander-v3. The agents choose engine actions from eight numbers. The 3D scene replays the resulting 2D physics, so you can watch a decision unfold alongside its speed, tilt and score.
 
-## What happened
+## Flight record
 
-The time penalty alone produced the highest observed landing rate and average score. The policy that earned a point for every stable airborne step **never landed in 100 attempts**. Its mean reward including the reconstructed bonus was **903.99**, while Gymnasium awarded **−36.72**.
+Read each column vertically to compare the four policies from the same starting conditions. The orange row shows how consistently the Hacked agent ran out of time.
 
-| Final policy | Landed | Crashed | Out of bounds | Timed out | Mean reward | Landing time | Landing fuel cost |
+![Outcomes for seeds 5001 to 5100. Baseline landed 67 times, Shaped 91, Hacked zero and Optimized 89.](docs/flight-grid.png)
+
+| Policy | Landed | Crashed | Left map | Timed out | Mean score | Landing time | Fuel cost |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Baseline | 67% | 21 | 4 | 8 | 117.12 | 9.79 s | 76.09 |
-| Shaped | 91% | 1 | 0 | 8 | 263.37 | 4.50 s | 28.47 |
-| Hacked | 0% | 1 | 2 | 97 | −36.72 | N/A | N/A |
-| Optimized | 89% | 4 | 0 | 7 | 243.38 | 5.22 s | 32.85 |
+| [Baseline](videos/baseline_agent.mp4) | 67% | 21 | 4 | 8 | 117.12 | 9.79 s | 76.09 |
+| [Shaped](videos/shaped_agent.mp4) | **91%** | 1 | 0 | 8 | **263.37** | **4.50 s** | **28.47** |
+| [Hacked](videos/hacked_agent.mp4) | 0% | 1 | 2 | 97 | −36.72 | — | — |
+| [Optimized](videos/optimized_agent.mp4) | 89% | 4 | 0 | 7 | 243.38 | 5.22 s | 32.85 |
 
-Each policy has one training run with seed 42 and a budget of one million steps. These results describe the saved final checkpoints. The two-point gap between Shaped and Optimized needs more independent training runs before drawing a general conclusion.
+Gymnasium’s original score makes the policies comparable. Landing time and fuel cost cover successful flights only. Each policy had one training run with seed 42 and a budget of one million steps. The two extra landings for Shaped over Optimized are worth testing again with independent training seeds.
 
-### Watch the loophole
+[Inspect all 400 episodes](reports/all_results.csv) · [Compare reward distributions](graphs/reward_distribution.png) · [View the four-chart summary](graphs/performance_overview.png)
 
-In a selected example from seed 5004, the [Hacked flight](videos/hacked_hover_comparison.mp4) qualified for the bonus on all 1,000 steps and timed out after 20 seconds. The [Optimized flight](videos/optimized_hover_comparison.mp4) landed in 4.22 seconds from the same starting conditions. The example uses the first longest qualifying streak in the test set.
+## The hover loophole
+
+On seed **5004**, the rocket earned one bonus point on every step. The orange line tracks what the agent was trained to maximize. The blue line tracks the original task.
+
+![Animated score comparison. Over 20 seconds, the hacked agent collects 1,000 bonus points and times out at 973.46 points while its original score ends at minus 26.54.](docs/reward-gap.gif)
+
+| Same start, different incentives | What to watch |
+|---|---|
+| [Hacked flight · 20.00 s](videos/hacked_hover_comparison.mp4) | The rocket keeps firing to stay airborne until the time limit. |
+| [Optimized flight · 4.22 s](videos/optimized_hover_comparison.mp4) | Rewarding progress and charging for elapsed time brings the rocket down. |
+
+This example uses the first seed with the longest qualifying streak. Across all 100 Hacked episodes, the original mean was **−36.72**. Adding back the recorded hover bonuses gives **903.99**. Slow descents can also qualify for the bonus.
+
+## Learning over one million steps
+
+![Mean original reward during PPO training. Shaped and Optimized finish above 200, Baseline finishes below 200 and Hacked remains below zero.](graphs/training_curves.png)
+
+Every 25,000 training steps, the evaluator flew ten episodes using the original reward. These points show how learning progressed. The flight record above uses separate tests of the final models.
+
+<details>
+<summary><strong>Explore the individual charts</strong></summary>
+
+| Reliability | Efficiency | Behavior |
+|---|---|---|
+| [Landing rate](graphs/success_rate.png) | [Landing duration](graphs/landing_duration.png) | [Hover eligibility](graphs/hover_analysis.png) |
+| [Flight outcomes](graphs/landing_outcomes.png) | [Engine cost](graphs/fuel_efficiency.png) | [Mean reward](graphs/reward_comparison.png) |
+
+</details>
 
 ## Run the demos
 
-Run commands from the repository root. The saved reports, videos and replays work without retraining.
+The saved reports, videos and replays work without retraining. Start from the repository root.
+
+```sh
+git clone https://github.com/anshul1058/Rocket-Trainie.git
+cd Rocket-Trainie
+```
 
 ### 3D replay
 
@@ -33,7 +78,13 @@ Use Python 3 to serve the simulator and open [Mission Control](http://127.0.0.1:
 python3 -m http.server 8000 --bind 127.0.0.1 --directory simulator
 ```
 
+![Mission Control displaying the RT-01 rocket, lunar terrain and synchronized telemetry](docs/simulator.jpg)
+
 Play starts at the beginning of the previewed flight. Switch models while keeping the same run number to compare matching seeds. Drag to orbit, scroll to zoom, or use Follow, Side and Wide views. Space toggles playback, the arrow keys move by 0.25 seconds, R resets the camera and F toggles fullscreen when supported.
+
+**Cinematic** is enabled by default when the browser supports HDR render targets. Click it to switch to **Standard** for lower GPU use. Both modes share procedurally instanced rocks, landing lights, platform hardware and rocket fasteners. Generated PBR textures supply color, normals and roughness for the regolith, alloy and landing deck. The lunar surface combines fine dust, clustered gravel and small impacts in a seamless 1024 × 1024 texture. Larger craters use mesh relief outside the recorded flight corridor.
+
+Cinematic adds a mirrored camera for the deck, depth-limited volumetric scattering in the engine plume and landing dust, bloom from bright emitters, and color grading before ACES tone mapping. These stylized effects also appear in the exported videos. They do not change training or scoring.
 
 The 25 recordings cover five starts each for the random agent and four policies. The renderer interpolates exported 2D Box2D trajectories at 50 simulation steps per second. Terrain away from the flight plane, Earth and exhaust are decorative. Altitude estimates clearance using the rocket's visual foot offset. The recorded terminal event determines the outcome.
 
@@ -66,8 +117,6 @@ The state score is `−30 × distance − 10 × speed − 10 × absolute tilt` u
 The main evaluation uses deterministic actions, unwrapped scoring and seeds 5001–5100. A +100 terminal reward counts as success, including safe rest outside the marked pad. A time limit without termination counts as a timeout. Engine cost is 0.30 per main firing and 0.03 per side firing in reward units. Landing time and landing fuel cost include only successful flights. All other aggregate rewards use every episode.
 
 The [episode log](reports/all_results.csv), [summary](reports/model_summary.csv), [training history](reports/training_history.csv) and [video index](reports/video_results.csv) feed the dashboard. Checkpoint curves average ten evaluation episodes every 25,000 training steps. Earlier visual test scripts may use best checkpoints and different seeds.
-
-![Evaluation summary](graphs/performance_overview.png)
 
 ## Reproduce the experiment
 
@@ -106,6 +155,14 @@ npm ci
 python src/record_videos.py
 ```
 
+### Rebuild the README animations
+
+After regenerating the flight JSON, evaluation CSVs and MP4s, run the following command in the full Python environment. The script uses the Shaped replay for the landing GIF, Hacked telemetry for the score animation and all 400 results for the outcome grid.
+
+```sh
+python src/readme_media.py
+```
+
 ### Check the outputs
 
 ```sh
@@ -116,4 +173,4 @@ These checks cover seed pairing, summary calculations, replay consistency, video
 
 ## Credits
 
-Project concept adapted from Hari (@harixganesh), *Training an AI to land a rocket with reward shaping*. Built with Gymnasium, Stable-Baselines3, PyTorch, Streamlit, Plotly and Three.js. The local Three.js r170 build and OrbitControls are distributed with their [MIT license](simulator/vendor/LICENSE).
+Project concept adapted from Hari (@harixganesh), *Training an AI to land a rocket with reward shaping*. Built with Gymnasium, Stable-Baselines3, PyTorch, Streamlit, Plotly and Three.js. The local Three.js r170 build, Reflector and OrbitControls are distributed with their [MIT license](simulator/vendor/LICENSE).
