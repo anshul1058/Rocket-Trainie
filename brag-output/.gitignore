@@ -1,0 +1,7 @@
+node_modules/
+.audio/
+.transfer/
+*.dat
+*.log
+composition/.hyperframes/
+composition/snapshots/

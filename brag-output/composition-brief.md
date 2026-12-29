@@ -1,0 +1,3 @@
+# Rocket-Trainie launch
+LOOK — Simulator footage fills the frame. Orange flags the hover bonus, cyan signals descent. Use the actual chevron, oversized Arial figures, Menlo labels, dark left falloff and unbroken lunar horizon.
+Follow brag-plan.md for timing, palette, voice and transitions. Use hacked_hover_comparison and shaped_agent from videos, then docs/replays/mission-control. Label the policy change and distinguish aggregate counts from individual replays. Keep the final name Rocket-Trainie. Render 22 seconds of H.264 landscape at 1080p30 with Kokoro, a ducked instrumental and tactile cues.
