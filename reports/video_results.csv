@@ -1,0 +1,8 @@
+model,seed,result,reward,duration,filename
+Random,5001,CRASH,-103.66,2.76,random_agent.mp4
+Baseline,5001,SUCCESS,198.29,9.44,baseline_agent.mp4
+Shaped,5001,SUCCESS,269.21,4.26,shaped_agent.mp4
+Hacked,5001,TIMEOUT,-40.32,20.0,hacked_agent.mp4
+Optimized,5001,SUCCESS,263.54,5.08,optimized_agent.mp4
+Hacked,5004,TIMEOUT,-26.54,20.0,hacked_hover_comparison.mp4
+Optimized,5004,SUCCESS,251.95,4.22,optimized_hover_comparison.mp4

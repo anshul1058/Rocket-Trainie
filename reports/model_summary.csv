@@ -1,0 +1,5 @@
+model,episodes,successes,crashes,out_of_bounds,timeouts,success_rate,average_reward,reward_std,best_reward,worst_reward,average_steps,average_fuel,average_hover,landing_time,landing_fuel
+Baseline,100,67,21,4,8,67.0,117.12,122.15,242.96,-226.46,523.98,77.55,63.45,9.79,76.09
+Shaped,100,91,1,0,8,91.0,263.37,40.53,314.19,47.05,286.04,29.52,9.15,4.5,28.47
+Hacked,100,0,1,2,97,0.0,-36.72,24.15,22.96,-146.89,985.87,171.23,94.94,,
+Optimized,100,89,4,0,7,89.0,243.38,66.06,308.47,-186.78,312.04,33.56,17.62,5.22,32.85

@@ -1,13 +1,10 @@
-gymnasium[box2d]
-stable-baselines3
-torch
-numpy
-matplotlib
-pandas
-streamlit
-plotly
-moviepy
-imageio
-imageio-ffmpeg
-tensorboard
-pygame
+-r requirements-dashboard.txt
+gymnasium[box2d]==1.4.0
+stable-baselines3==2.9.2
+torch==2.16.0
+numpy==2.6.0
+matplotlib==3.11.2
+moviepy==2.2.1
+imageio==2.39.0
+imageio-ffmpeg==0.8.2
+tensorboard==2.22.0
