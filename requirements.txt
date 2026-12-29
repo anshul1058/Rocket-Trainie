@@ -1,0 +1,13 @@
+gymnasium[box2d]
+stable-baselines3
+torch
+numpy
+matplotlib
+pandas
+streamlit
+plotly
+moviepy
+imageio
+imageio-ffmpeg
+tensorboard
+pygame

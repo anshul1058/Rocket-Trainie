@@ -1,0 +1,24 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Training logs
+logs/
+
+# Model checkpoints
+models/**/checkpoints/
+
+# Environment variables
+.env
