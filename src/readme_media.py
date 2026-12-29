@@ -130,7 +130,29 @@ def outcomes():
     image.save(DOCS/"flight-grid.png")
 
 
+def previews():
+    # Use the original frames rather than recompressing the dithered GIF.
+    frames = list(hero())
+    frames[0].save(DOCS/"descent.webp",save_all=True,append_images=frames[1:],
+                   duration=[100]*(len(frames)-1)+[1700],loop=0,quality=52,method=5)
+    dest = DOCS/"replays"
+    dest.mkdir(exist_ok=True)
+    for name,source,poster in [
+        ("shaped","shaped_agent",None),
+        ("hacked","hacked_hover_comparison",12),
+        ("optimized","optimized_hover_comparison",3.8),
+    ]:
+        ffmpeg = [ff.get_ffmpeg_exe(),"-loglevel","error","-y"]
+        subprocess.run([*ffmpeg,"-i",str(ROOT/"videos"/f"{source}.mp4"),
+                        "-vf","scale=960:540","-an","-c:v","libx264","-crf","27",
+                        "-pix_fmt","yuv420p","-movflags","+faststart",str(dest/f"{name}.mp4")],check=True)
+        if poster is not None:
+            subprocess.run([*ffmpeg,"-ss",str(poster),"-i",str(dest/f"{name}.mp4"),
+                            "-frames:v","1","-vf","scale=480:270","-q:v","5",
+                            str(dest/f"{name}.jpg")],check=True)
+
+
 if __name__ == "__main__":
-    encode("descent.gif",hero(),10)
+    previews()
     encode("reward-gap.gif",score(),10)
     outcomes()

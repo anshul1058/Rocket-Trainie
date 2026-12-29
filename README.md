@@ -1,9 +1,10 @@
 <p align="center">
-  <img src="docs/descent.gif" width="960" alt="Rocket-Trainie flight RT-01. The Shaped policy lands in 4.26 seconds on seed 5001 and scores 269.21 points.">
+  <a href="#simulator-videos"><img src="docs/descent.webp" width="960" alt="Rocket-Trainie flight RT-01. The Shaped policy lands in 4.26 seconds on seed 5001 and scores 269.21 points."></a>
 </p>
 
 <p align="center">
-  <a href="#run-the-demos">Fly the replay</a> &nbsp; · &nbsp;
+  <a href="#simulator-videos">▶ Watch flights</a> &nbsp; · &nbsp;
+  <a href="#run-the-demos">Run locally</a> &nbsp; · &nbsp;
   <a href="#flight-record">400 flight results</a> &nbsp; · &nbsp;
   <a href="#the-hover-loophole">Watch reward hacking</a> &nbsp; · &nbsp;
   <a href="#reproduce-the-experiment">Reproduce the experiment</a>
@@ -14,6 +15,42 @@
 **What happens when hovering pays better than landing?** One rocket earned an average of **903.99 points** under its training rule and never landed in 100 attempts. Another landed **91 times** after a small time penalty made waiting costly.
 
 Rocket-Trainie trains four PPO agents in Gymnasium’s LunarLander-v3. The agents choose engine actions from eight numbers. The 3D scene replays the resulting 2D physics, so you can watch a decision unfold alongside its speed, tilt and score.
+
+## Simulator videos
+
+### Mission Control · 6 seconds
+
+Press play to follow the Optimized rocket's descent. Watch the velocity graph flatten as the landing legs touch down.
+
+https://github.com/user-attachments/assets/40fd8cbb-61b8-4e4b-9354-5034c7641c92
+
+<details>
+<summary><strong>Shaped · 5 seconds</strong> — the landing from the opening animation</summary>
+
+The Shaped policy lands in 4.26 seconds on seed 5001 and earns 269.21 points.
+
+https://github.com/user-attachments/assets/1bd474c0-4f44-4e53-bdb8-71fd895fbdaa
+
+</details>
+
+<details>
+<summary><strong>Hovering vs. landing</strong> — compare two flights from seed 5004</summary>
+
+**Hacked · 21 seconds**
+
+The agent earns the bonus on every step until the 20-second time limit.
+
+https://github.com/user-attachments/assets/28d6d4df-27b9-408e-aafa-783d1f8eb78e
+
+**Optimized · 5 seconds**
+
+From the same start, the Optimized agent lands in 4.22 seconds and earns 251.95 points.
+
+https://github.com/user-attachments/assets/4eae08a9-457b-46d7-ba99-0347dbdc71d3
+
+</details>
+
+[Local MP4 copies](docs/replays/) · [Full-resolution recordings](videos/) · [Original animated GIF](docs/descent.gif)
 
 ## Flight record
 
@@ -77,8 +114,6 @@ Use Python 3 to serve the simulator and open [Mission Control](http://127.0.0.1:
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1 --directory simulator
 ```
-
-![Mission Control displaying the RT-01 rocket, lunar terrain and synchronized telemetry](docs/simulator.jpg)
 
 Play starts at the beginning of the previewed flight. Switch models while keeping the same run number to compare matching seeds. Drag to orbit, scroll to zoom, or use Follow, Side and Wide views. Space toggles playback, the arrow keys move by 0.25 seconds, R resets the camera and F toggles fullscreen when supported.
 
@@ -155,13 +190,16 @@ npm ci
 python src/record_videos.py
 ```
 
-### Rebuild the README animations
+### Rebuild the README videos and animations
 
-After regenerating the flight JSON, evaluation CSVs and MP4s, run the following command in the full Python environment. The script uses the Shaped replay for the landing GIF, Hacked telemetry for the score animation and all 400 results for the outcome grid.
+After rebuilding the flight JSON, CSVs and full-resolution MP4s, start the [3D replay server](#3d-replay) on port 8000. In a second terminal with the full Python environment active, capture the simulator interface and build the lightweight previews. The original GIF remains available separately.
 
 ```sh
+node src/capture_demo.cjs "$(python -c 'import imageio_ffmpeg as ff; print(ff.get_ffmpeg_exe())')"
 python src/readme_media.py
 ```
+
+The GitHub players use repository attachments. To replace a clip, upload its new MP4 in the GitHub README editor and leave the generated attachment URL on a separate line with blank lines around it. Regenerating local files alone does not update the hosted players.
 
 ### Check the outputs
 
