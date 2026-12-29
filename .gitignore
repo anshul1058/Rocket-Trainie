@@ -24,3 +24,4 @@ models/**/checkpoints/
 .env
 
 node_modules/
+/_site/

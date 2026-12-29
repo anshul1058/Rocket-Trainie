@@ -1,5 +1,11 @@
 <p align="center">
-  <a href="#simulator-videos"><img src="docs/descent.webp" width="960" alt="Rocket-Trainie flight RT-01. The Shaped policy lands in 4.26 seconds on seed 5001 and scores 269.21 points."></a>
+  <a href="https://anshul1058.github.io/Rocket-Trainie/"><img src="docs/descent.webp" width="960" alt="Open the live 3D simulator. The Shaped policy lands in 4.26 seconds on seed 5001 and scores 269.21 points."></a>
+</p>
+
+<p align="center">
+  <strong>Live demos</strong> &nbsp; · &nbsp;
+  <a href="https://anshul1058.github.io/Rocket-Trainie/"><strong>Launch 3D simulator</strong></a> &nbsp; · &nbsp;
+  <a href="https://anshul1058.github.io/Rocket-Trainie/dashboard/"><strong>Open analytics dashboard</strong></a>
 </p>
 
 <p align="center">
@@ -15,6 +21,8 @@
 **What happens when hovering pays better than landing?** One rocket earned an average of **903.99 points** under its training rule and never landed in 100 attempts. Another landed **91 times** after a small time penalty made waiting costly.
 
 Rocket-Trainie trains four PPO agents in Gymnasium’s LunarLander-v3. The agents choose engine actions from eight numbers. The 3D scene replays the resulting 2D physics, so you can watch a decision unfold alongside its speed, tilt and score.
+
+Try the **Hacked** and **Optimized** models on Flight 4 in the [3D simulator](https://anshul1058.github.io/Rocket-Trainie/). Then open **Reward hacking** in the [dashboard](https://anshul1058.github.io/Rocket-Trainie/dashboard/) to compare the same two flights side by side. Both demos run in your browser with saved flight data. The simulator requires WebGL 2.
 
 ## Simulator videos
 
@@ -137,6 +145,18 @@ python -m streamlit run dashboard/app.py --server.port 8501
 Open [Flight analysis](http://127.0.0.1:8501). Compare models, watch the matched pair, inspect checkpoint history, or filter the flight log and download CSV data. **Download reports** packages all CSV reports and nine charts into a ZIP. Stop each server with Ctrl+C in its terminal.
 
 ![Interactive model comparison and 3D playback](docs/dashboard.jpg)
+
+### GitHub Pages
+
+The [Pages workflow](.github/workflows/pages.yml) publishes the simulator and a browser version of the dashboard from `main` whenever their source files, reports, graphs, or recordings change. The browser dashboard reads the same CSVs as the local Streamlit app and loads compressed replays on demand.
+
+To preview the site locally, choose a new output directory and run these commands from the repository root.
+
+```sh
+python -m pip install plotly==7.3.0 imageio-ffmpeg==0.8.2
+python src/build_pages.py _site
+python -m http.server 8080 --bind 127.0.0.1 --directory _site
+```
 
 ## Experiment design
 
