@@ -229,6 +229,12 @@ python -m unittest discover -s tests -v
 
 These checks cover seed pairing, summary calculations, replay consistency, video headers and checkpoint coverage.
 
-## Credits
+## What we built
 
-Project concept adapted from Hari (@harixganesh), *Training an AI to land a rocket with reward shaping*. Built with Gymnasium, Stable-Baselines3, PyTorch, Streamlit, Plotly and Three.js. The local Three.js r170 build, Reflector and OrbitControls are distributed with their [MIT license](simulator/vendor/LICENSE).
+We built Rocket-Trainie to explore how reward design changes the way an AI pilot flies. We trained four PPO policies, evaluated them across 400 flights, and built a 3D replay simulator and an interactive dashboard to compare their behavior.
+
+We adapted the experiment concept from *Training an AI to land a rocket with reward shaping*.
+
+## Technology and licenses
+
+Rocket-Trainie uses Gymnasium, Stable-Baselines3, PyTorch, Streamlit, Plotly and Three.js. The local Three.js r170 build, Reflector and OrbitControls are distributed with their [MIT license](simulator/vendor/LICENSE).
