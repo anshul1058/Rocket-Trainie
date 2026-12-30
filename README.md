@@ -11,6 +11,7 @@ https://github.com/user-attachments/assets/dda244b3-0508-4469-ac7e-f9a93f3a6e3c
 </p>
 
 <p align="center">
+  <a href="#architecture"><strong>Architecture</strong></a> &nbsp; · &nbsp;
   <a href="#simulator-videos">▶ Watch flights</a> &nbsp; · &nbsp;
   <a href="#run-the-demos">Run locally</a> &nbsp; · &nbsp;
   <a href="#flight-record">400 flight results</a> &nbsp; · &nbsp;
@@ -23,6 +24,12 @@ https://github.com/user-attachments/assets/dda244b3-0508-4469-ac7e-f9a93f3a6e3c
 Rocket-Trainie trains four PPO agents in Gymnasium’s LunarLander-v3. The agents choose engine actions from eight numbers. The 3D scene replays the resulting 2D physics, so you can watch a decision unfold alongside its speed, tilt and score.
 
 Try the **Hacked** and **Optimized** models on Flight 4 in the [3D simulator](https://anshul1058.github.io/Rocket-Trainie/). Then open **Reward hacking** in the [dashboard](https://anshul1058.github.io/Rocket-Trainie/dashboard/) to compare the same two flights side by side. Both demos run in your browser with saved flight data. The simulator requires WebGL 2.
+
+## Architecture
+
+[![Four PPO policies feed two pipelines. Evaluation produces 400 flight results for the analytics dashboard. Replay export adds a random pilot and records 25 trajectories for the 3D simulator.](docs/architecture.svg)](docs/architecture.svg)
+
+Both [evaluation](src/evaluate_all.py) and [replay export](src/export_flights.py) use the same `simulate_flight` function. Box2D computes the flight in 2D. Three.js reads the saved positions and engine actions to replay it in 3D.
 
 ## Simulator videos
 

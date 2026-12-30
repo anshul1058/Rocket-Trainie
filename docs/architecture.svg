@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="610" viewBox="0 0 1000 610" role="img" aria-labelledby="title desc">
+  <title id="title">Rocket-Trainie architecture</title>
+  <desc id="desc">Four trained PPO policies run in LunarLander. Evaluation writes CSV reports for analytics. A separate export adds a random pilot and records JSON trajectories for 3D replay.</desc>
+  <rect width="1000" height="610" rx="20" fill="#091322"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#f4f8ff">
+    <rect x="32" y="28" width="936" height="140" rx="14" fill="#172842" stroke="#506a92"/>
+    <text x="500" y="62" font-size="17" font-weight="bold" letter-spacing="2" fill="#b5cbff">TRAINING   /   STABLE-BASELINES3</text>
+    <text x="500" y="103" font-size="29" font-weight="bold">PPO in Gymnasium LunarLander-v3</text>
+    <text x="500" y="140" font-size="22" fill="#d1dff5">Saved policies  ·  Baseline  /  Shaped  /  Hacked  /  Optimized</text>
+    <path d="M500 168v26H258v21 M500 194h242v21" fill="none" stroke="#9cb6da" stroke-width="3"/>
+    <path d="M250 211h16l-8 12z M734 211h16l-8 12z" fill="#9cb6da"/>
+    <g transform="translate(258 0)">
+      <rect x="-226" y="225" width="452" height="155" rx="14" fill="#0d2b32" stroke="#63e5cf"/>
+      <text y="259" font-size="17" font-weight="bold" letter-spacing="2" fill="#63e5cf">EVALUATION</text>
+      <text y="294" font-size="25" font-family="Menlo, monospace" font-weight="bold">evaluate_all.py</text>
+      <text y="329" font-size="21" fill="#dbe5f3">4 policies × 100 shared seeds</text>
+      <text y="359" font-size="22" font-weight="bold">400 flights</text>
+      <path d="M0 380v23m0 34v22" stroke="#63e5cf" stroke-width="3"/>
+      <path d="M-8 454h16l-8 12z" fill="#63e5cf"/>
+      <text y="427" font-size="20" font-family="Menlo, monospace" fill="#63e5cf">reports/*.csv</text>
+      <rect x="-226" y="469" width="452" height="112" rx="14" fill="#142237" stroke="#405574"/>
+      <path transform="translate(-173 524)" d="M-16 12v-12h7v12z M-4 12v-26h8v26z M9 12v-19h7v19z" fill="#63e5cf"/>
+      <text x="23" y="518" font-size="26" font-weight="bold">Analytics dashboard</text>
+      <text x="23" y="551" font-size="21" fill="#c1d0e7">Streamlit or GitHub Pages</text>
+    </g>
+    <g transform="translate(742 0)">
+      <rect x="-226" y="225" width="452" height="155" rx="14" fill="#30251f" stroke="#ffc283"/>
+      <text y="259" font-size="17" font-weight="bold" letter-spacing="2" fill="#ffc283">REPLAY EXPORT</text>
+      <text y="294" font-size="25" font-family="Menlo, monospace" font-weight="bold">export_flights.py</text>
+      <text y="329" font-size="21" fill="#dbe5f3">(4 policies + random pilot) × 5 starts</text>
+      <text y="359" font-size="22" font-weight="bold">25 trajectories</text>
+      <path d="M0 380v23m0 34v22" stroke="#ffc283" stroke-width="3"/>
+      <path d="M-8 454h16l-8 12z" fill="#ffc283"/>
+      <text y="427" font-size="20" font-family="Menlo, monospace" fill="#ffc283">simulator/data/*.json</text>
+      <rect x="-226" y="469" width="452" height="112" rx="14" fill="#142237" stroke="#405574"/>
+      <path transform="translate(-173 524)" d="M-10 -15L15 0 -10 15z" fill="#ffc283"/>
+      <text x="23" y="518" font-size="26" font-weight="bold">3D simulator</text>
+      <text x="23" y="551" font-size="21" fill="#c1d0e7">Three.js + WebGL 2</text>
+    </g>
+  </g>
+</svg>
